@@ -1,3 +1,9 @@
-# Home Cad Mapping
+# Home Cad Note
 
-JuniorDrive telemetry and sim notes map into the existing JuniorHome **cad** runtime via `kernel/engines/drive_adapter.py`. No new core runtime.
+Protocol: goldend-osai-omega/1
+
+JuniorDrive trit kinematic core maps into the Home `cad` runtime.
+
+**cloudcover95/JuniorHome** → `kernel/engines/drive_adapter.py`
+
+Stock research is a separate paper path. No model pull.
