@@ -1,9 +1,11 @@
 # JuniorDrive
 
 Drive rail for the JuniorCloud ecosystem: robotics
-sim, SceneForge scene receipts, and read-only dyno /
-tuner scoring on Goldend protocol rails. Local-first,
-peer operator, no account / cloud / telemetry.
+sim, SceneForge scene receipts, read-only dyno /
+tuner scoring, and descriptive fuel / ion / air /
+thermal sims on Goldend protocol rails, behind a
+compliance + protections gate. Local-first, peer
+operator, no account / cloud / telemetry.
 
 **Not** galkreiser1/juniordrive-backend (unrelated JS).
 **Not** AGI_SDK ModelRouter `70B` on Apple Silicon.
@@ -34,7 +36,7 @@ no end-to-end diffusion, exact coordinates or abstain.
 | Protocol | `goldend-osai-omega/1`, rate `0.05` |
 | Bind | `127.0.0.1` only, never `0.0.0.0` |
 | Flags | mint/socket/fetch/model_pull/ue5_launch/ml_kem/train = false |
-| Drive flags | actuate/ecu_write/flash/render = false, sealed |
+| Drive flags | actuate/ecu_write/flash/hv_enable/advice/order/executed/render_claim/certified = false, sealed |
 | Hardware | `hardware_present=false`, none in inventory |
 | Trit | {-1,0,+1}, `junior_absmean`, deadband abstain |
 | I2_S gaia (internal) | 0->00 +1->01 -1->10 LSB-first; [0,1,-1,0]=`24` |
@@ -47,7 +49,7 @@ no end-to-end diffusion, exact coordinates or abstain.
 
 ## Live now (2027-01-01)
 
-Head `8f783c41`. Current to live, not aspirational:
+Current to live, not aspirational:
 
 - `core/dyno.py` — read-only OBD-II mode-01 decode
   (integer milli), dyno peak scoring, tuner profile
@@ -66,13 +68,33 @@ Head `8f783c41`. Current to live, not aspirational:
   operator Blender worker is a separate process;
   `glb_claim=false` until one operator background
   run proves a GLB hash. FrameForge arena untouched.
-- Compliance: dyno + robotics carry the same
-  not-responsible section — MIT "AS IS", operator
-  solely responsible, verify independently, if
-  unsure do not run. See `docs/DYNO.md`,
-  `docs/ROBOTICS.md`.
-- Gap, labelled: docs cite repo `LICENSE`, no
-  LICENSE file at live root yet. Roadmap item 1.
+- `core/fuel.py` + `core/fuel_suite.py` — fuel sim
+  (BSFC, injector duty, tank/endurance, lambda trit)
+  research-suite dense. `docs/FUEL.md`,
+  `docs/FUEL_SUITE.md`. Benefit sealed 0 until
+  operator dyno A/B.
+- `core/ion.py` — ionizer kinds, onset/ozone/dose
+  proxies labelled uncalibrated, benefit sealed 0,
+  parasitic draw only. `docs/ION.md`.
+- `core/air.py` — speed-density intake, boost /
+  lean-under-boost held. `docs/AIR.md`.
+- `core/thermal.py` — coolant/oil/EGT candidate
+  limits, derate milli. `docs/THERMAL.md`.
+- `core/protect.py` — compliance + protections
+  gate across every surface above: held actions
+  (ecu_write/flash/actuate/hv_enable/advice/order/
+  executed) have no path, claims/license/payload/
+  bind scans, operator attestation denominator 5,
+  `certified=false` always. `docs/PROTECT.md`.
+  Bench synthetic n=400 etched26/photon134/held240,
+  close `8ca166c99bd078a1`. Tests 12/12.
+- Compliance: dyno + robotics + protect carry the
+  same not-responsible section — MIT "AS IS",
+  operator solely responsible, verify
+  independently, if unsure do not run. See
+  `docs/DYNO.md`, `docs/ROBOTICS.md`,
+  `docs/PROTECT.md`. Root `LICENSE` (MIT) now live,
+  matching the docs; the labelled gap is closed.
 
 ## Use
 
@@ -93,22 +115,21 @@ absent labels. Frontier AI is a polishing tool here,
 not a runtime dependency: bring your own model,
 it proposes structured actions, tools decide.
 
-1. LICENSE file at root (MIT), matching the docs.
-2. One-command operator checks: test + bench rerun
+1. One-command operator checks: test + bench rerun
    with close printed, no network, no account.
-3. SceneForge phase 0: one operator M4 Blender
+2. SceneForge phase 0: one operator M4 Blender
    `--background` run, GLB hash + watts labelled;
    nothing render-claimed until that closes.
-4. Real-log fixtures: operator-supplied OBD-II /
+3. Real-log fixtures: operator-supplied OBD-II /
    pose / scan logs, custody-labelled, synthetic
    benches stay labelled synthetic.
-5. BYOM frontier packet: structured-action schema
+4. BYOM frontier packet: structured-action schema
    in, Flagstaff pore gate, deterministic receipt
    out; `model_pull=false`, operator mounts weights.
-6. Hardware only on operator word: drive base,
+5. Hardware only on operator word: drive base,
    rails, LiDAR each behind pore + 45W deny bound,
    `actuate=false` until explicitly flipped scoped.
-7. Debloat: census docs/core, archive never delete,
+6. Debloat: census docs/core, archive never delete,
    short names, one module one job.
 
 No dates promised. Candidates never silent defaults;
